@@ -13,3 +13,7 @@
 Web版は無料公開です（ゲーム内の購入機能は準備中のため動作しません）。
 
 © AMITOA Inc.
+
+## 音源のクレジット
+
+BGMの楽器音は FluidR3 GM（Frank Wen 作、CC BY 3.0）を [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) から抜粋して使っています（`sounds/`）。

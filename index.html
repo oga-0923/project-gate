@@ -592,7 +592,7 @@ textarea{font:inherit;color:var(--fg);background:#0c1416;border:1px solid var(--
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <script>
 // ===== 調整用の設定 =====
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 // 'dev'：開発用（設定にユーザー／開発者の切り替えが出る）。'release'：一般公開用（ユーザー画面のみ）
 // 一般公開用は tools/build_release.py が自動で 'release' に書き換えて index.html を作る
 const BUILD = 'release';
@@ -2310,6 +2310,7 @@ function renderGC(isNew){
 
 /* ----- ニュース ----- */
 const NEWS=[
+  {date:'2026-12-07', tag:'update', title:['Ver.2.11 BGMがオーケストラの音に！','Ver.2.11: orchestral music!'], body:['BGMを本物の楽器の音に作り直しました。弦楽合奏・ハープ・フルート・ホルン・金管・ピアノ・チェレスタ・合唱・和太鼓など18種類の楽器と、ホールの響きで鳴ります。','The music now uses 18 real recorded instruments, from strings, harp and horns to choir and taiko, with a concert-hall reverb.']},
   {date:'2026-12-07', tag:'update', title:['Ver.2.10 BGMが全11曲に！','Ver.2.10: 11 music tracks!'], body:['ホーム・デッキ編集・コレクション・フレンド・対戦メニュー・設定・パック開封・ゲットチャレンジ・対戦（3曲）に、それぞれ専用の曲が付きました。勝利画面には王冠・花火・スポットライトが加わりました。','Every screen now has its own track: home, deck building, collection, friends, battle menu, settings, pack opening, Get Challenge, and three battle themes. The victory screen adds a crown, fireworks and spotlights.']},
   {date:'2026-12-07', tag:'update', title:['Ver.2.9 専用BGMが流れるように！','Ver.2.9: original music is here!'], body:['ホーム・デッキ編集・対戦に、それぞれ専用のBGMが付きました（対戦はピンチになるとテンポが上がります）。勝利画面が華やかになり、パックの「すべてめくる」は最後の1枚まで自動でめくれます。音量は 設定 → BGM／効果音 で変えられます。','Home, deck building and battles each have their own music (battle music speeds up in a pinch). The victory screen is livelier, and “Reveal all” now flips every card, including the last. Adjust volume in Settings → Music / Sound effects.']},
   {date:'2026-10-26', tag:'update', title:['Ver.2.5 パックが最大1日3回に！','Ver.2.5: up to 3 packs a day!'], body:['パックは8時間ごとに1つ回復し、3つまでためられます（1パック4枚）。ゲットチャレンジ、デイリーミッション、ログインボーナス、レベルも登場。','Packs now recharge every 8 hours and stack up to 3 (4 cards each). Get Challenge, daily missions, login bonuses and levels have arrived.']},
@@ -2501,67 +2502,67 @@ function nextPack(){ if(!PACK || !PACK.queue.length) return; const q=PACK.queue.
 //  swing：裏の8分音符を遅らせる量（0〜0.3）　stac：旋律の音の長さ（1＝のばす、0.5＝短く切る）
 const SONGS={
   // ホーム：Gate Lobby（108 BPM・C長調）
-  lobby:{ bpm:108, root:60, lead:'square', leadVol:.050, pad:'triangle', padVol:.035, bassVol:.13, bassOct:-12,
+  lobby:{ ins:{lead:['flute',.42], lead2:['orchestral_harp',.22], pad:['string_ensemble_1',.13], bass:['pizzicato_strings',.42]}, kit:'orch', bpm:108, root:60, lead:'square', leadVol:.050, pad:'triangle', padVol:.035, bassVol:.13, bassOct:-12,
     prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
     bass:'R.....R...R.....', kick:'x.......x.......', hat:'..x...x...x...x.',
     mel:['7 - 12 - 14 16 - -','14 - 12 - 7 - . .','7 - 11 - 14 19 - -','17 - 14 - 11 - . .',
          '9 - 12 - 16 21 - -','19 - 16 - 12 - 14 -','9 - 12 - 17 - 16 -','14 - 12 - 11 - 7 -'] },
   // デッキ編集：Workshop（92 BPM・F長調・ドラムなし）
-  workshop:{ bpm:92, root:65, lead:'sine', leadVol:.060, pad:'sine', padVol:.040, bassVol:.10, bassOct:-12,
+  workshop:{ sg:2.8, ins:{lead:['acoustic_grand_piano',.42], pad:['string_ensemble_1',.11], bass:['cello',.22], arp:['orchestral_harp',.2]}, bpm:92, root:65, lead:'sine', leadVol:.060, pad:'sine', padVol:.040, bassVol:.10, bassOct:-12,
     prog:[[0,4,7],[4,7,11],[5,9,12],[7,11,14]], bass:'R.....R...R.....',
     arp:'0.1.2.1.3.4.5.4.', arpVol:.022,
     mel:['7 - - - 12 - - -','14 - - - 16 - - -','16 - - - 11 - - -','7 - - - . . . .',
          '17 - - - 14 - - -','10 - - - 12 - - -','11 - 14 - 19 - - -','16 - - - 14 - 11 -'] },
   // コレクション：Archive（84 BPM・D長調・オルゴール）
-  archive:{ bpm:84, root:62, lead:'triangle', leadVol:.070, pad:'sine', padVol:.030, bassVol:.08, bassOct:-12,
+  archive:{ sg:2.5, ins:{lead:['celesta',.45], pad:['string_ensemble_1',.10], bass:['acoustic_grand_piano',.2], arp:['glockenspiel',.11]}, bpm:84, root:62, lead:'triangle', leadVol:.070, pad:'sine', padVol:.030, bassVol:.08, bassOct:-12,
     prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]], bass:'R.......R.......',
     arp:'0.2.4.2.0.2.4.2.', arpOct:12, arpVol:.026,
     mel:['19 - 16 - 14 - 12 -','14 - - - 7 - - -','16 - 12 - 11 - 7 -','9 - - - . . . .',
          '12 - 9 - 7 - 5 -','7 - - - 9 - 12 -','14 - 11 - 7 - 11 -','14 - 16 - 19 - - -'] },
   // フレンド：Plaza（112 BPM・G長調・はねるリズム）
-  plaza:{ bpm:112, root:55, lead:'square', leadVol:.040, pad:'triangle', padVol:.030, bassVol:.12, bassOct:-12, swing:.18,
+  plaza:{ ins:{lead:['flute',.38], lead2:['marimba',.22], pad:['string_ensemble_1',.09], bass:['acoustic_bass',.42]}, kit:'orch', bpm:112, root:55, lead:'square', leadVol:.040, pad:'triangle', padVol:.030, bassVol:.12, bassOct:-12, swing:.18,
     prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],
     bass:'R...5...R.R.5...', kick:'x.......x.......', snare:'....x.......x...', hat:'..x...x...x...x.',
     mel:['12 - 11 12 14 - 7 -','9 - 7 - 4 - . .','9 - 12 - 16 - 14 12','11 - 7 - . . . .',
          '12 - 14 - 16 - 17 -','16 - 12 - 9 - . .','14 - 11 - 14 - 19 -','18 - 16 - 14 - 11 -'] },
   // 対戦メニュー：Arena Gate（120 BPM・E短調・行進）
-  arena:{ bpm:120, root:52, lead:'square', leadVol:.042, pad:'sawtooth', padVol:.012, bassVol:.12, bassOct:-12,
+  arena:{ sg:1.12, ins:{lead:['french_horn',.45], pad:['string_ensemble_1',.14], bass:['cello',.28]}, kit:'timpani', bpm:120, root:52, lead:'square', leadVol:.042, pad:'sawtooth', padVol:.012, bassVol:.12, bassOct:-12,
     prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
     bass:'R.R.R.R.R.R.R.R.', kick:'x...x...x...x...', snare:'............x.x.', hat:'x.x.x.x.x.x.x.x.',
     mel:['7 - 12 - 14 15 - -','14 - - - 12 - - -','12 - 15 - 19 - 15 -','15 - - - . . . .',
          '14 - 17 - 22 - 19 -','17 - - - 14 - - -','11 - 14 - 19 - 14 -','23 - 19 - 14 - 11 -'] },
   // 設定：Lounge（80 BPM・E♭長調・ローファイ）
-  lounge:{ bpm:80, root:63, lead:'triangle', leadVol:.050, pad:'sine', padVol:.028, bassVol:.12, bassOct:-24, swing:.2,
+  lounge:{ sg:1.6, ins:{lead:['electric_piano_1',.38], pad:['electric_piano_1',.10], bass:['acoustic_bass',.42]}, kit:'soft', bpm:80, root:63, lead:'triangle', leadVol:.050, pad:'sine', padVol:.028, bassVol:.12, bassOct:-24, swing:.2,
     prog:[[0,4,7,11],[-3,0,4,7],[5,9,12,16],[7,11,14,17]],
     bass:'R.....R.....R...', kick:'x......x..x.....', snare:'....x.......x...', hat:'x.x.x.x.x.x.x.x.', drumVol:.6,
     mel:['14 - - - 11 - 7 -','. . . . . . . .','12 - - - 9 - 7 -','4 - - - . . . .',
          '16 - - - 12 - 9 -','7 - - - . . . .','14 - 17 - 19 - 17 -','14 - - - . . . .'] },
   // パック開封：Rift（72 BPM・C リディア旋法・神秘的）
-  rift:{ bpm:72, root:60, lead:'sine', leadVol:.075, pad:'triangle', padVol:.045, bassVol:0,
+  rift:{ sg:1.35, ins:{lead:['flute',.32], pad:['choir_aahs',.17], arp:['celesta',.22]}, bpm:72, root:60, lead:'sine', leadVol:.075, pad:'triangle', padVol:.045, bassVol:0,
     prog:[[0,4,7],[2,6,9],[0,4,7],[-1,2,6]],
     arp:'0.1.2.3.4.5.4.3.', arpOct:12, arpVol:.030,
     mel:['19 - - - - - - -','18 - - - - - - -','16 - - - 19 - - -','21 - - - - - - -',
          '19 - - - 23 - - -','24 - - - - - - -','23 - - - 18 - - -','14 - - - - - - -'] },
   // ゲットチャレンジ：Challenge（132 BPM・F長調・軽快）
-  challenge:{ bpm:132, root:65, lead:'square', leadVol:.042, pad:'triangle', padVol:.025, bassVol:.12, bassOct:-24, stac:.55,
+  challenge:{ ins:{lead:['marimba',.45], pad:['string_ensemble_1',.08], bass:['pizzicato_strings',.42]}, kit:'orch', bpm:132, root:65, lead:'square', leadVol:.042, pad:'triangle', padVol:.025, bassVol:.12, bassOct:-24, stac:.55,
     prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],
     bass:'R.5.R.5.R.5.R.5.', kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.',
     mel:['12 14 16 - 12 - 7 -','9 - 12 - 7 - . .','9 12 16 - 14 - 12 -','9 - . 9 7 - . .',
          '10 12 14 - 17 - 14 -','12 - 9 - 5 - . .','11 12 14 - 19 - 16 -','14 - 11 - 7 - . .'] },
   // 対戦1：Clash（150 BPM・A短調）
-  clash:{ bpm:150, root:57, lead:'square', leadVol:.045, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
+  clash:{ ins:{lead:['brass_section',.36], lead2:['violin',.15], pad:['string_ensemble_1',.13], bass:['contrabass',.42]}, kit:'taiko', bpm:150, root:57, lead:'square', leadVol:.045, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
     prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],
     bass:'R.R.O.R.R.R.O.R.', kick:'X.....X.X.......', snare:'....X.......X...', hat:'x.X.x.X.x.X.x.X.',
     mel:['7 - 12 - 14 15 - -','14 - 12 - 7 - 12 14','15 - 12 - 8 - 12 -','15 17 19 - 17 - 15 -',
          '19 - 15 - 12 - 15 -','19 - 22 - 24 - - -','22 - 19 - 14 - 17 -','19 - 17 - 14 - 10 -'] },
   // 対戦2：Storm（144 BPM・G短調・英雄的）
-  storm:{ bpm:144, root:55, lead:'square', leadVol:.040, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
+  storm:{ ins:{lead:['french_horn',.45], lead2:['string_ensemble_1',.12], pad:['choir_aahs',.14], bass:['contrabass',.42]}, kit:'taiko', bpm:144, root:55, lead:'square', leadVol:.040, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
     prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
     bass:'R.R.R.R.O.R.R.R.', kick:'X.......X.X.....', snare:'....X.......X...', hat:'x.X.x.X.x.X.x.X.',
     mel:['12 - - - 14 15 17 -','19 - - - 15 - 12 -','15 - - - 12 - 8 -','10 - 12 - 15 - 19 -',
          '17 - - - 14 - 10 -','12 - 14 - 17 - 22 -','19 - 18 - 14 - 11 -','7 - 11 - 14 - 23 -'] },
   // 対戦3（フレンド戦・公開対戦）：Rival（156 BPM・D短調）
-  rival:{ bpm:156, root:62, lead:'square', leadVol:.042, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
+  rival:{ ins:{lead:['violin',.40], pad:['string_ensemble_1',.13], bass:['cello',.38]}, kit:'taiko', bpm:156, root:62, lead:'square', leadVol:.042, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
     prog:[[0,3,7],[-4,0,3],[5,8,12],[7,11,14]],
     bass:'RR.RR.O.RR.RR.O.', kick:'X..X..X...X.....', snare:'....X.......X..x', hat:'xxXxxxXxxxXxxxXx',
     mel:['12 - 10 - 12 - 15 -','14 - 12 - 10 - 7 -','8 - 12 - 15 - 17 -','15 - 14 - 12 - 10 -',
@@ -2573,6 +2574,47 @@ const VOLS=[0,.35,.7,1];                         // 設定の音量：オフ／�
 const AU={ctx:null, master:null, bgm:null, sfx:null, noise:null, track:null, step:0, nextT:0, pinch:false, switching:false, duckUntil:0};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 
+/* ----- 楽器の音（Ver.2.11）：本物の楽器を録音した音源で鳴らす -----
+   音源：FluidR3 GM（Frank Wen 作、CC BY 3.0）を gleitz/midi-js-soundfonts から抜粋し sounds/ に置いた。
+   1楽器につき4半音おきに録音を持ち、間の音は再生速度で高さを合わせる。
+   場面が変わるときに、その曲で使う楽器だけを読み込む（読み込めない間は合成音で代わりに鳴らす） */
+const INST={};
+const SAMP_GAIN=3;   // 録音した音は合成音より小さいので全体を約+9.5dB
+const SUSTAIN=new Set(['string_ensemble_1','choir_aahs','flute','violin','cello','french_horn','brass_section']); // のばす音はループで持続
+function instLoad(name){
+  if(INST[name]) return INST[name].p;
+  const o=INST[name]={keys:[], buf:{}, ready:false};
+  o.p=fetch(`sounds/${name}.json`).then(r=>{ if(!r.ok) throw 0; return r.json(); }).then(j=>Promise.all(Object.entries(j).map(([k,b64])=>{
+      const bin=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
+      return new Promise((ok,ng)=>AU.ctx.decodeAudioData(bin.buffer,b=>{ o.buf[k]=b; ok(); },ng));
+    }))).then(()=>{ o.keys=Object.keys(o.buf).map(Number).sort((a,b)=>a-b); o.ready=o.keys.length>0; }).catch(()=>{ o.fail=true; });
+  return o.p;
+}
+function songInsts(name){ const sg=SONGS[name]; if(!sg) return []; const l=Object.values(sg.ins||{}).map(v=>v[0]); if(sg.kit==='taiko') l.push('taiko_drum'); if(sg.kit==='timpani'||sg.kit==='orch') l.push('timpani'); return [...new Set(l)]; }
+// 録音した音を1つ鳴らす。鳴らせたら true
+function samp(name,m,t,dur,vol,bus,rel){
+  const o=INST[name]; if(!o || !o.ready) return false;
+  let k=o.keys[0]; for(const x of o.keys) if(Math.abs(x-m)<Math.abs(k-m)) k=x;
+  const c=AU.ctx, src=c.createBufferSource(), g=c.createGain(), b=o.buf[k], rate=Math.pow(2,(m-k)/12);
+  src.buffer=b; src.playbackRate.value=rate;
+  const sus=SUSTAIN.has(name), r=rel ?? (sus ? .35 : .6); vol*=SAMP_GAIN;
+  if(sus && dur+r > b.duration/rate*.9){ src.loop=true; src.loopStart=b.duration*.4; src.loopEnd=b.duration*.85; }
+  const end = sus ? t+dur : t+Math.max(dur, .25);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+(sus?.04:.004));
+  g.gain.setValueAtTime(vol,end); g.gain.linearRampToValueAtTime(0,end+r);
+  src.connect(g); g.connect(bus); if(AU.rev) g.connect(AU.rev);
+  src.start(t); src.stop(end+r+.05); return true;
+}
+// 残響（コンサートホール風）：雑音を減衰させた「響きの型」を作り、全体に薄くかける
+function makeReverb(c){
+  const len=Math.floor(c.sampleRate*2.6), ir=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0; ch<2; ch++){ const d=ir.getChannelData(ch); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8); }
+  const cv=c.createConvolver(); cv.buffer=ir;
+  const send=c.createGain(); send.gain.value=.32;
+  const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=6500;
+  send.connect(lp); lp.connect(cv); cv.connect(AU.master);
+  return send;
+}
 // ブラウザは「最初にタップするまで音を出せない」決まりなので、最初の操作で準備する
 function auInit(){
   try{
@@ -2583,6 +2625,8 @@ function auInit(){
     AU.master=c.createGain(); AU.master.connect(comp);
     AU.bgm=c.createGain(); AU.bgm.gain.value=0; AU.bgm.connect(AU.master);
     AU.sfx=c.createGain(); AU.sfx.connect(AU.master);
+    AU.rev=makeReverb(c);
+    ['brass_section','string_ensemble_1','timpani','celesta','cello'].forEach(instLoad);   // 勝敗音・パック音で使う楽器は先に読む
     const len=c.sampleRate, b=c.createBuffer(1,len,c.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
     AU.noise=b;
@@ -2623,8 +2667,10 @@ function auTick(){
   if(want!==AU.track && !AU.switching){
     // 0.4秒で音を下げてから曲を切り替える
     AU.switching=true; AU.bgm.gain.setTargetAtTime(0,c.currentTime,.12);
-    setTimeout(()=>{ AU.track=want; AU.step=0; AU.nextT=c.currentTime+.08; AU.switching=false;
-      if(want) AU.bgm.gain.setTargetAtTime(bgmLevel(),c.currentTime,.25); }, 420);
+    const go=()=>{ AU.track=want; AU.step=0; AU.nextT=c.currentTime+.08; AU.switching=false;
+      if(want) AU.bgm.gain.setTargetAtTime(bgmLevel(),c.currentTime,.25); };
+    const wait=Promise.race([Promise.all(songInsts(want).map(instLoad)), new Promise(ok=>setTimeout(ok,4000))]);
+    Promise.all([wait, new Promise(ok=>setTimeout(ok,420))]).then(go);
   }
   if(!AU.track || AU.switching) return;
   const song=SONGS[AU.track];
@@ -2661,36 +2707,49 @@ function snare(t,vol,bus){ noise(t,.16,vol,bus,'bandpass',1900,.8); tone('triang
 function hat(t,vol,bus){ noise(t,.045,vol,bus,'highpass',7500); }
 
 function playStep(song,s,t){
-  const B=AU.bgm, bar=s>>4, st=s&15, eighth=60/song.bpm/2, six=eighth/2, ch=song.prog[bar>>1], R=song.root;
+  const B=AU.bgm, bar=s>>4, st=s&15, eighth=60/song.bpm/2, six=eighth/2, ch=song.prog[bar>>1], R=song.root, I=song.ins||{};
   const pinch = song.battle && AU.pinch, dv=song.drumVol||1;
+  const G=song.sg||1;                                             // 曲ごとの音量の補正
+  const play=(part,m,tt,d,synth)=>{ const v=I[part]; if(!(v && samp(v[0],m,tt,d,v[1]*G,B))) synth(); };
   if(song.swing && st%4===2) t += song.swing*eighth;              // はねるリズム
   // 和音（2小節のばす）
-  if(st===0 && bar%2===0) ch.forEach(n=>tone(song.pad, mtof(R+n), t, eighth*16, song.padVol, B, .25, .5));
+  if(st===0 && bar%2===0) ch.forEach(n=>play('pad', R+n, t, eighth*16, ()=>tone(song.pad, mtof(R+n), t, eighth*16, song.padVol, B, .25, .5)));
   // 旋律（ゲートの動機）
   if(st%2===0){
     const row=song.mel[bar], e=st>>1, tok=row[e];
     if(tok!=='.' && tok!=='-'){
       let len=1; while(e+len<8 && row[e+len]==='-') len++;
-      const m=R+12+(+tok)+(pinch?12:0), d=eighth*len*(song.stac||.92);
-      tone(song.lead, mtof(m), t, d, song.leadVol, B, .008, .06);
-      if(song.lead==='square') tone('square', mtof(m), t, d, song.leadVol*.35, B, .01, .06); // 少しずらして厚みを出す
+      const m=R+12+(+tok), d=eighth*len*(song.stac||.92);
+      play('lead', m+(pinch && !I.lead ? 12 : 0), t, d, ()=>{
+        tone(song.lead, mtof(m+(pinch?12:0)), t, d, song.leadVol, B, .008, .06);
+        if(song.lead==='square') tone('square', mtof(m+(pinch?12:0)), t, d, song.leadVol*.35, B, .01, .06);
+      });
+      if(I.lead2) samp(I.lead2[0], m-(I.lead2[0]==='string_ensemble_1'?12:0), t, d, I.lead2[1]*G, B);   // 重ねる楽器
+      if(pinch && I.lead) samp(I.lead[0], m+12 <= 96 ? m+12 : m, t, d, I.lead[1]*.45*G, B);         // ピンチ時は1オクターブ上を薄く重ねる
     }
   }
   // ベース
   const bc=song.bass ? song.bass[st] : '.';
   if(bc!=='.' && song.bassVol){
-    const off = bc==='O' ? 12 : bc==='5' ? 7 : 0;
-    tone(song.bassType||'triangle', mtof(R+(song.bassOct ?? -12)+ch[0]+off), t, song.battle ? six*1.6 : eighth*1.6, song.bassVol, B, .005, .06);
+    const off = bc==='O' ? 12 : bc==='5' ? 7 : 0, m=R+(song.bassOct ?? -12)+ch[0]+off, d=song.battle ? six*1.6 : eighth*1.6;
+    play('bass', m, t, d, ()=>tone(song.bassType||'triangle', mtof(m), t, d, song.bassVol, B, .005, .06));
   }
   // 分散和音
   const ac=song.arp ? song.arp[st] : '.';
-  if(ac!=='.'){ const ext=[...ch, ...ch.map(x=>x+12), ...ch.map(x=>x+24)]; tone('sine', mtof(R+(song.arpOct ?? 12)+ext[+ac]), t, eighth*.9, song.arpVol||.02, B, .01, .2); }
-  // ドラム（X＝強く、x＝弱く）
-  const k=song.kick?.[st], sn=song.snare?.[st], h=song.hat?.[st];
-  if(k && k!=='.') kick(t,(k==='X'?.5:.28)*dv,B);
-  if(sn && sn!=='.') snare(t,(sn==='X'?.16:.08)*dv,B);
-  if(h && h!=='.') hat(t,(h==='X'?.07:.04)*dv,B);
-  else if(pinch) hat(t,.035,B);                                   // ピンチ時はハイハットを16分で刻む
+  if(ac!=='.'){ const ext=[...ch, ...ch.map(x=>x+12), ...ch.map(x=>x+24)], m=R+(song.arpOct ?? 12)+ext[+ac];
+    play('arp', m, t, eighth*.9, ()=>tone('sine', mtof(m), t, eighth*.9, song.arpVol||.02, B, .01, .2)); }
+  // 打楽器：taiko＝和太鼓、timpani＝ティンパニ、orch＝ティンパニを軽く、soft＝やわらかい合成音
+  const k=song.kick?.[st], sn=song.snare?.[st], h=song.hat?.[st], kit=song.kit;
+  if(k && k!=='.'){
+    const kv=(k==='X'?1:.6)*dv;
+    if(kit==='taiko') { if(!samp('taiko_drum', 45, t, .4, .55*kv*G, B)) kick(t,.5*kv,B); }
+    else if(kit==='timpani' || kit==='orch') { if(!samp('timpani', R-24+ch[0]+12*(R-24+ch[0]<36), t, .5, (kit==='orch'?.22:.4)*kv*G, B)) kick(t,.28*kv,B); }
+    else kick(t,.28*kv,B);
+  }
+  const soft = kit ? .55 : 1;                                     // 楽器のときは合成の打楽器を控えめに
+  if(sn && sn!=='.') snare(t,(sn==='X'?.16:.08)*dv*soft,B);
+  if(h && h!=='.') hat(t,(h==='X'?.07:.04)*dv*soft*.8,B);
+  else if(pinch) hat(t,.03,B);                                    // ピンチ時はハイハットを16分で刻む
 }
 
 /* ----- 効果音 ----- */
@@ -2702,7 +2761,7 @@ function sfxFlip(){ if(!sfxOn()) return; noise(AU.ctx.currentTime,.09,.12,AU.sfx
 function sfxReveal(r,foil){
   if(!sfxOn()) return; const t=AU.ctx.currentTime, X=AU.sfx;
   const n={C:1,U:2,R:3,L:5}[r]||1, notes=[72,76,79,84,88];
-  for(let i=0;i<n;i++) tone('triangle', mtof(notes[i]), t+i*.07, .5+(n-i)*.08, .07, X, .005, .3);
+  for(let i=0;i<n;i++) if(!samp('celesta', notes[i], t+i*.07, .5+(n-i)*.08, .5, X)) tone('triangle', mtof(notes[i]), t+i*.07, .5+(n-i)*.08, .07, X, .005, .3);
   if(r==='R' || r==='L') tone('sine', mtof(96), t+n*.07, 1.2, .05, X, .01, 1);
   if(r==='L'){ [67,72,74,76,79].forEach((m,i)=>tone('square', mtof(m+12), t+.45+i*.09, .3, .045, X, .005, .2)); noise(t,.9,.08,X,'highpass',6000); }
   if(foil) [0,1,2,3].forEach(i=>tone('sine', mtof(100+i*3), t+.1+i*.06, .25, .03, X, .005, .2));
@@ -2721,17 +2780,21 @@ function sfxCharge(sec){
 // 勝利：ゲートの動機を駆け上がって、長調の和音で締める（約4秒）
 function sfxVictory(){
   if(!sfxOn()) return; const t=AU.ctx.currentTime+.2, X=AU.sfx;
-  [67,72,74,76,79].forEach((m,i)=>{ tone('square', mtof(m), t+i*.12, .16, .07, X, .004, .06); tone('triangle', mtof(m-12), t+i*.12, .16, .06, X, .004, .06); });
-  const c0=t+.62; [60,64,67,72,76].forEach(m=>tone('square', mtof(m), c0, 2.6, .045, X, .01, 1.6));
-  [48,55].forEach(m=>tone('triangle', mtof(m), c0, 2.8, .12, X, .01, 1.8));
-  kick(c0,.6,X); noise(c0,1.6,.06,X,'highpass',8000);
-  [84,88,91,96].forEach((m,i)=>tone('sine', mtof(m), c0+.5+i*.15, .6, .04, X, .005, .4));
+  const brass=INST.brass_section?.ready;
+  // ゲートの動機を金管で駆け上がる → 弦と金管の和音 → ティンパニ
+  [67,72,74,76,79].forEach((m,i)=>{ if(!samp('brass_section', m, t+i*.12, .16, .5, X)){ tone('square', mtof(m), t+i*.12, .16, .07, X, .004, .06); tone('triangle', mtof(m-12), t+i*.12, .16, .06, X, .004, .06); } });
+  const c0=t+.62;
+  if(brass){ [60,64,67,72].forEach(m=>samp('brass_section', m, c0, 2.2, .32, X, .9)); [48,55,64,67,76].forEach(m=>samp('string_ensemble_1', m, c0, 2.6, .2, X, 1.2)); }
+  else { [60,64,67,72,76].forEach(m=>tone('square', mtof(m), c0, 2.6, .045, X, .01, 1.6)); [48,55].forEach(m=>tone('triangle', mtof(m), c0, 2.8, .12, X, .01, 1.8)); }
+  if(!samp('timpani', 43, c0, .8, .7, X)) kick(c0,.6,X);
+  [0,.09,.18,.27].forEach(d=>samp('timpani', 36, c0+1.7+d, .4, .35, X));
+  [84,88,91,96].forEach((m,i)=>{ if(!samp('celesta', m, c0+.5+i*.15, .6, .35, X)) tone('sine', mtof(m), c0+.5+i*.15, .6, .04, X, .005, .4); });
 }
 // 敗北：短い下り3音（約2秒）。長く責めない
 function sfxDefeat(){
   if(!sfxOn()) return; const t=AU.ctx.currentTime+.2, X=AU.sfx;
-  [[64,.0],[60,.28],[57,.56]].forEach(([m,d])=>tone('triangle', mtof(m), t+d, d<.5?.3:1.3, .09, X, .01, d<.5?.12:1));
-  tone('sine', mtof(45), t+.56, 1.4, .08, X, .02, 1.1);
+  [[64,.0],[60,.28],[57,.56]].forEach(([m,d])=>{ if(!samp('cello', m-12, t+d, d<.5?.28:1.3, .45, X, d<.5?.15:1)) tone('triangle', mtof(m), t+d, d<.5?.3:1.3, .09, X, .01, d<.5?.12:1); });
+  if(!samp('string_ensemble_1', 57, t+.56, 1.4, .18, X, 1.1)) tone('sine', mtof(45), t+.56, 1.4, .08, X, .02, 1.1);
 }
 
 /* ----- パックポイントの使い道：作成・分解・ショップ ----- */
@@ -3377,6 +3440,7 @@ function settingsHTML(){
       <p class="meta">${CU?t('acct.cloudSaved'):t('st.save')}</p>
       <button class="danger-btn" data-act="reset">${APP.resetArm?t('st.resetConfirm'):t('st.reset')}</button>
       <p class="meta">${t('st.version')} ${APP_VERSION}${BUILD==='dev'?'（dev）':''}</p>
+      <p class="meta">Music samples: FluidR3 GM by Frank Wen (CC BY 3.0) via gleitz/midi-js-soundfonts</p>
     </section>
     <section class="panel"><h3>${t('gift.title')}</h3>
       <p class="meta">${t('fr.id')}：<b class="num">${SV.profile.id}</b></p>

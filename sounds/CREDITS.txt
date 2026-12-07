@@ -1,0 +1,4 @@
+Instrument samples in this folder are excerpts (every 4th semitone) of the
+FluidR3 GM SoundFont by Frank Wen, as rendered to MP3 by
+https://github.com/gleitz/midi-js-soundfonts (FluidR3_GM).
+License: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)
