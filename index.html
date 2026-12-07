@@ -129,6 +129,53 @@ button.pp{cursor:default}
 @keyframes cut{0%{opacity:0;transform:translate(-50%,-40%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(.95)}}
 @keyframes banner{0%{opacity:0;transform:scaleX(1.6)}20%{opacity:1;transform:scaleX(1)}75%{opacity:1}100%{opacity:0}}
 @keyframes flash{0%{opacity:.75}100%{opacity:0}}
+/* ===== Ver.2.9 勝敗演出 ===== */
+.res-wrap{position:relative;display:grid;place-items:center;isolation:isolate}
+.res-wrap .rays{position:absolute;width:760px;height:760px;max-width:160vw;max-height:160vw;left:50%;top:50%;translate:-50% -50%;z-index:-2;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.30) 0deg 7deg,rgba(255,214,120,0) 7deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 0 18%,transparent 62%);mask:radial-gradient(circle,#000 0 18%,transparent 62%);
+  animation:raysIn .9s ease-out both,raysSpin 16s linear infinite}
+.res-wrap .halo{position:absolute;width:420px;height:420px;left:50%;top:50%;translate:-50% -50%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,226,150,.55),rgba(255,226,150,0) 65%);animation:haloPulse 2.4s ease-in-out .6s infinite}
+.res-wrap .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;translate:-50% -50%;border:3px solid #ffe7a6;border-radius:50%;z-index:-1;opacity:0;pointer-events:none;animation:ringOut 1.1s cubic-bezier(.1,.8,.3,1) .25s both}
+.res-wrap .spark{position:absolute;left:50%;top:50%;width:6px;height:14px;margin:-7px 0 0 -3px;border-radius:3px;background:var(--c);pointer-events:none;z-index:2;
+  transform:rotate(var(--a)) translateY(0);opacity:0;animation:sparkOut 1.1s cubic-bezier(.1,.9,.3,1) var(--t) both}
+.res-wrap .conf{position:fixed;top:-20px;left:var(--x);width:8px;height:12px;background:var(--c);pointer-events:none;z-index:3;opacity:0;
+  animation:confFall var(--dur) linear var(--t) 2 both}
+.ov.res{position:relative;overflow:hidden;animation:resPop .55s cubic-bezier(.2,1.5,.4,1) both;min-width:280px}
+.res-wrap.win .ov.res{border-color:#ffe08a;box-shadow:0 0 0 1px rgba(255,224,138,.4),0 0 60px rgba(255,214,120,.45)}
+.ov.res h2.res-title{position:relative;font-size:clamp(44px,11vw,76px);line-height:1.05;white-space:nowrap}
+.ov.res h2.res-title span{display:inline-block;animation:letterIn .7s cubic-bezier(.2,1.6,.4,1) calc(.25s + var(--i)*75ms) both}
+.res-wrap.win h2.res-title span{color:#ffd970;text-shadow:0 0 18px rgba(255,214,120,.75),0 3px 0 #9a6a1c;
+  animation:letterIn .7s cubic-bezier(.2,1.6,.4,1) calc(.25s + var(--i)*75ms) both,shineLetter 2.8s ease-in-out calc(1.3s + var(--i)*90ms) infinite}
+@keyframes shineLetter{0%,22%,100%{color:#ffd970;text-shadow:0 0 18px rgba(255,214,120,.75),0 3px 0 #9a6a1c}8%{color:#fff;text-shadow:0 0 26px #fff,0 0 48px rgba(255,214,120,1),0 3px 0 #9a6a1c}}
+.res-wrap.lose h2.res-title{color:#8fa3b8;letter-spacing:.14em}
+.res-wrap.lose h2.res-title span{animation:letterDrop .9s cubic-bezier(.3,1.2,.5,1) calc(.2s + var(--i)*90ms) both}
+.res-wrap.lose .ov.res{border-color:#4d6070;animation:resPop .55s ease both,loseShake .5s ease 1.05s}
+.ov.res .res-sub{animation:fadeUp .5s ease .9s both}
+.ov.res .gain{font-size:18px;animation:fadeUp .5s ease 1.05s both}
+.ov.res .gain b{font-size:24px;display:inline-block;min-width:2ch}
+.ov.res .res-exp{animation:fadeUp .5s ease 1.2s both}
+.ov.res .row{animation:fadeUp .5s ease 1.4s both}
+@keyframes raysIn{from{opacity:0;scale:.3}to{opacity:1;scale:1}}
+@keyframes raysSpin{to{rotate:360deg}}
+@keyframes haloPulse{50%{opacity:.55;scale:1.12}}
+@keyframes ringOut{0%{opacity:1;scale:.2}100%{opacity:0;scale:5.5}}
+@keyframes sparkOut{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scale(.4)}}
+@keyframes confFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:.9;transform:translateY(110vh) rotate(var(--r))}}
+@keyframes resPop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@keyframes letterIn{0%{opacity:0;transform:translateY(-90px) scale(2.4) rotate(-14deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes letterDrop{0%{opacity:0;transform:translateY(-30px)}100%{opacity:1;transform:none}}
+@keyframes loseShake{20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+@keyframes fadeUp{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+/* ===== Ver.2.9 パック：最後の1枚の溜め→ゆっくり反転 ===== */
+.flip.charge{animation:chargeShake 1.15s ease-in both;z-index:2;position:relative}
+.flip.charge .face.back{animation:chargeGlow 1.15s ease-in both}
+.flip.slowflip .flip-in{transition-duration:1.7s!important;transition-timing-function:cubic-bezier(.35,0,.15,1)!important}
+.flip.slowflip.on{animation:slowPop 1.7s ease both}
+@keyframes chargeShake{0%{transform:none}30%{transform:scale(1.03) rotate(-.6deg)}50%{transform:scale(1.05) rotate(.8deg)}65%{transform:scale(1.07) rotate(-1.2deg)}80%{transform:scale(1.09) rotate(1.6deg)}90%{transform:scale(1.1) rotate(-2deg)}100%{transform:scale(1.12)}}
+@keyframes chargeGlow{0%{box-shadow:0 0 0 rgba(255,255,255,0)}100%{box-shadow:0 0 0 3px #fff,0 0 46px rgba(255,240,200,1);filter:brightness(1.6)}}
+@keyframes slowPop{0%{transform:scale(1.12)}60%{transform:scale(1.12)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 [hidden]{display:none!important}
 .card .kind{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(var(--cw) - 26px)}
@@ -521,7 +568,7 @@ textarea{font:inherit;color:var(--fg);background:#0c1416;border:1px solid var(--
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <script>
 // ===== 調整用の設定 =====
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.9.0';
 // 'dev'：開発用（設定にユーザー／開発者の切り替えが出る）。'release'：一般公開用（ユーザー画面のみ）
 // 一般公開用は tools/build_release.py が自動で 'release' に書き換えて index.html を作る
 const BUILD = 'release';
@@ -1212,6 +1259,11 @@ const STR = {
   'st.reset':['データを消去','Delete data','删除数据','Borrar datos','데이터 삭제','Apagar dados',"डेटा हटाएँ","حذف البيانات","Supprimer les données","ডেটা মুছুন","Удалить данные","Hapus data"],
   'st.resetConfirm':['もう一度押すと消去します','Press again to delete','再按一次即删除','Pulsa otra vez para borrar','한 번 더 누르면 삭제됩니다','Pressione de novo para apagar',"हटाने के लिए फिर से दबाएँ","اضغط مرة أخرى للحذف","Appuyez encore pour supprimer","মুছতে আবার চাপুন","Нажмите ещё раз для удаления","Tekan lagi untuk menghapus"],
   'st.version':['バージョン','Version','版本','Versión','버전','Versão',"संस्करण","الإصدار","Version","সংস্করণ","Версия","Versi"],
+  'st.bgm':['BGM','Music','背景音乐','Música','배경음악','Música',"संगीत","الموسيقى","Musique","সংগীত","Музыка","Musik"],
+  'st.sfx':['効果音','Sound effects','音效','Efectos de sonido','효과음','Efeitos sonoros',"साउंड इफ़ेक्ट","المؤثرات الصوتية","Effets sonores","সাউন্ড ইফেক্ট","Звуковые эффекты","Efek suara"],
+  'vol.1':['小','Low','小','Bajo','작게','Baixo',"कम","منخفض","Faible","কম","Тихо","Pelan"],
+  'vol.2':['中','Medium','中','Medio','보통','Médio',"मध्यम","متوسط","Moyen","মাঝারি","Средне","Sedang"],
+  'vol.3':['大','High','大','Alto','크게','Alto',"तेज़","مرتفع","Fort","বেশি","Громко","Keras"],
   'st.on':['オン','On','开','Sí','켜기','Ligado',"चालू","تشغيل","Activé","চালু","Вкл.","Aktif"],
   'st.off':['オフ','Off','关','No','끄기','Desligado',"बंद","إيقاف","Désactivé","বন্ধ","Выкл.","Mati"],
   'st.save':['データはこの端末のブラウザに保存されます','Data is saved in this device\'s browser','数据保存在此设备的浏览器中','Los datos se guardan en el navegador de este dispositivo','데이터는 이 기기의 브라우저에 저장됩니다','Os dados ficam salvos no navegador deste aparelho',"डेटा इस डिवाइस के ब्राउज़र में सहेजा जाता है","تُحفظ البيانات في متصفح هذا الجهاز","Les données sont enregistrées dans le navigateur de cet appareil","ডেটা এই ডিভাইসের ব্রাউজারে সংরক্ষিত থাকে","Данные хранятся в браузере этого устройства","Data disimpan di browser perangkat ini"],
@@ -1372,7 +1424,7 @@ function defSave(){
     ms:{day:'',prog:{},claimed:{},all:false}, login:{day:'',count:0}, xp:0, shop:{owned:[],frame:'',title:'',back:''}, paint:{}, paintUnlocked:[], foil:{}, porta:{paid:0,free:0},
     pay:{age:null,month:'',spent:0,history:[],first:{},bought:{}}, pass:{until:0,trialUsed:false,lastDay:null,bank:0},
     profile:{name:'Player', id:randId(), bio:'', fav:''}, friends:[],
-    settings:{speed:1, view:0, hideLast:true, tableHeight:0.78, test:false},
+    settings:{speed:1, view:0, hideLast:true, tableHeight:0.78, test:false, bgm:2, sfx:2},
     stats:{w:0,l:0,packs:0,streak:0,best:0}, gifts:[], usedGifts:[],
     dev:{unlocked:false, enabled:false, allCards:false, rates:null, god:null, hand:[], cpu:'starter'} };
 }
@@ -2008,10 +2060,35 @@ function render(){
     setTimeout(()=>{
       if(!alive(gid)) return;
       const ov=$('#overlay'), win=S.winner===0;
-      ov.innerHTML=`<div class="ov"><p>${t('over.turns',{n:S.turnNo})}</p><h2>${t(win?'over.win':'over.lose')}</h2>${win?`<p class="gain">${t('pack.gotPoints',{n:CONFIG.winPoints})}</p>`:''}<p class="meta">EXP+${win?25:15}</p><div class="row"><button class="endbtn" data-act="again">${t('over.again')}</button><button class="ghost-btn" data-act="menu">${t('over.menu')}</button></div></div>`;
+      ov.innerHTML=resultHTML(win);
       ov.hidden=false;
+      win ? sfxVictory() : sfxDefeat();
+      countUp(ov.querySelector('.countup'),1050);
     }, 1300);
   }
+}
+
+/* ----- 勝敗画面（Ver.2.9：動きのある演出） ----- */
+// 文字が1字ずつ降ってくる→金色の光が走る。勝利は光線・火花・紙吹雪、敗北は静かに落ちて小さく揺れる
+function resultHTML(win){
+  const word=t(win?'over.win':'over.lose');
+  // アラビア文字・デーヴァナーガリー・ベンガル文字は1字ずつ分けると形が崩れるので、単語ごと動かす
+  const parts = ['ar','hi','bn'].includes(LANG) ? [word] : Array.from(word);
+  const title = parts.map((ch,i)=>`<span style="--i:${i}">${esc(ch)}</span>`).join('');
+  const COL=['#ffe08a','#ffffff','#7fe3ff','#ff9ad5','#9dff9a','#ffb35c'];
+  let fx='';
+  if(win){
+    fx += '<div class="rays"></div><div class="halo"></div><div class="ring"></div>';
+    for(let i=0;i<28;i++) fx += `<i class="spark" style="--a:${Math.round(i*360/28+Math.random()*8)}deg;--d:${150+Math.round(Math.random()*120)}px;--c:${COL[i%COL.length]};--t:${(.22+Math.random()*.12).toFixed(2)}s"></i>`;
+    for(let i=0;i<36;i++) fx += `<i class="conf" style="--x:${Math.round(Math.random()*100)}vw;--c:${COL[i%COL.length]};--dur:${(2.4+Math.random()*1.6).toFixed(2)}s;--t:${(.4+Math.random()*1.4).toFixed(2)}s;--r:${Math.round(360+Math.random()*720)}deg"></i>`;
+  }
+  const gain = win ? `<p class="gain">${t('pack.gotPoints',{n:`<b class="countup" data-to="${CONFIG.winPoints}">0</b>`})}</p>` : '';
+  return `<div class="res-wrap ${win?'win':'lose'}">${fx}<div class="ov res"><p class="res-sub">${t('over.turns',{n:S.turnNo})}</p><h2 class="res-title" aria-label="${esc(word)}">${title}</h2>${gain}<p class="meta res-exp">EXP+${win?25:15}</p><div class="row"><button class="endbtn" data-act="again">${t('over.again')}</button><button class="ghost-btn" data-act="menu">${t('over.menu')}</button></div></div></div>`;
+}
+// 数字を0から目標値まで数え上げる
+function countUp(el,delay){
+  if(!el) return; const to=+el.dataset.to||0, dur=700;
+  setTimeout(()=>{ const t0=performance.now(); const step=now=>{ const k=Math.min(1,(now-t0)/dur); el.textContent=Math.round(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); else sfxCoin(); }; requestAnimationFrame(step); }, delay);
 }
 
 function cutIn(pi,id){
@@ -2205,6 +2282,7 @@ function renderGC(isNew){
 
 /* ----- ニュース ----- */
 const NEWS=[
+  {date:'2026-12-07', tag:'update', title:['Ver.2.9 専用BGMが流れるように！','Ver.2.9: original music is here!'], body:['ホーム・デッキ編集・対戦に、それぞれ専用のBGMが付きました（対戦はピンチになるとテンポが上がります）。勝利画面が華やかになり、パックの「すべてめくる」は最後の1枚まで自動でめくれます。音量は 設定 → BGM／効果音 で変えられます。','Home, deck building and battles each have their own music (battle music speeds up in a pinch). The victory screen is livelier, and “Reveal all” now flips every card, including the last. Adjust volume in Settings → Music / Sound effects.']},
   {date:'2026-10-26', tag:'update', title:['Ver.2.5 パックが最大1日3回に！','Ver.2.5: up to 3 packs a day!'], body:['パックは8時間ごとに1つ回復し、3つまでためられます（1パック4枚）。ゲットチャレンジ、デイリーミッション、ログインボーナス、レベルも登場。','Packs now recharge every 8 hours and stack up to 3 (4 cards each). Get Challenge, daily missions, login bonuses and levels have arrived.']},
   {date:'2026-10-26', tag:'info', title:['テンプレデッキ登場','Template decks are here'], body:['マイカード → デッキ → 編集 の「テンプレ」から属性を1つ選ぶと、持っているカードで自動的にデッキを組みます。デッキは5つまで作れるようになりました。','In My Cards → Decks → Edit, tap “Template” and pick one attribute to auto-build a deck from your cards. You can now keep up to 5 decks.']},
   {date:'2026-10-30', tag:'event', title:['予告：ライフ10バトル','Coming soon: Life 10 Battle'], body:['ライフ10で戦う耐久戦イベントを準備中です。挑発や回復のカードが主役になります。','A long-haul event where both players start with 10 life is in the works. Taunt and healing cards will shine.']},
@@ -2341,19 +2419,219 @@ function flipCard(i,el){
   if(!PACK || PACK.flipped[i]) return;
   PACK.flipped[i]=true;
   const node=el||document.querySelector(`.flip[data-i="${i}"]`); node?.classList.add('on');
-  const r=CARDS[PACK.cards[i]].rarity;
-  if(r==='R' || PACK.foil[i]) flash();
-  if(r==='L'){ flash(); node?.classList.add('legend'); setTimeout(flash,220); }
-  if(PACK.flipped.every(Boolean)) $('#packActions').innerHTML = PACK.queue.length
+  const r=CARDS[PACK.cards[i]].rarity, fo=PACK.foil[i];
+  // ゆっくり反転するときは、表が見える瞬間（約0.85秒後）に光と音を合わせる
+  const slow=node?.classList.contains('slowflip'), at=slow?850:0;
+  sfxFlip();
+  setTimeout(()=>{
+    sfxReveal(r,fo);
+    if(r==='R' || fo) flash();
+    if(r==='L'){ flash(); node?.classList.add('legend'); setTimeout(flash,220); }
+  }, at);
+  if(PACK.flipped.every(Boolean)) setTimeout(()=>{ if(!PACK || !$('#packActions')) return; $('#packActions').innerHTML = PACK.queue.length
     ? `<button class="btn" data-act="nextPack">${t('pack.next',{n:PACK.queue.length})}</button>`
-    : `<button class="btn" data-act="collect">${t('pack.done')}</button>`;
+    : `<button class="btn" data-act="collect">${t('pack.done')}</button>`; }, slow?1500:0);
 }
+// 「すべてめくる」：伏せた最後の1枚も含めて全部めくる。最後の1枚だけは一瞬「溜め」てから、ゆっくり反転する
+// 溜めの演出はどのレア度でも同じ（溜めで中身を匂わせない）。結果の光と音だけがレア度に比例する
+const PACK_STEP=160, PACK_CHARGE=1150;
 function flipAll(){
-  if(!PACK) return;
-  const hide=SV.settings.hideLast, last=PACK.cards.length-1;
-  PACK.cards.forEach((_,i)=>{ if(hide && i===last) return; setTimeout(()=>flipCard(i),i*160); });
+  if(!PACK || PACK.auto) return;
+  const last=PACK.cards.length-1;
+  if(PACK.flipped.every(Boolean)) return;
+  PACK.auto=true;
+  const btn=document.querySelector('#packActions button'); if(btn) btn.disabled=true;
+  const rest=PACK.cards.map((_,i)=>i).filter(i=>i!==last && !PACK.flipped[i]);
+  rest.forEach((i,k)=>setTimeout(()=>flipCard(i),k*PACK_STEP));
+  if(PACK.flipped[last]) return;
+  const P=PACK, wait=rest.length ? rest.length*PACK_STEP+450 : 0;
+  setTimeout(()=>{
+    if(PACK!==P) return;
+    const node=document.querySelector(`.flip[data-i="${last}"]`);
+    node?.classList.add('charge'); sfxCharge(PACK_CHARGE/1000); auDuck(PACK_CHARGE/1000+1.2);
+    setTimeout(()=>{ if(PACK!==P) return; node?.classList.remove('charge'); node?.classList.add('slowflip'); flipCard(last,node); }, PACK_CHARGE);
+  }, wait);
 }
 function nextPack(){ if(!PACK || !PACK.queue.length) return; const q=PACK.queue.slice(1), nx=PACK.queue[0]; PACK.queue=q; showPack(nx,1,q); }
+
+/* ===== サウンド（Ver.2.9）：PROJECT GATE専用のBGMと効果音 =====
+   音源ファイルは使わず、Web Audioでその場で合成する（著作権の心配なし・通信量ゼロ）。
+   設計の根拠は「PROJECT GATE BGM設計レポート」。
+   ・ゲートの動機（ソ→ド→レ→ミ→ソ）を全曲に入れ、曲が変わっても同じゲームだと耳で分かるようにする
+   ・場面ごとにテンポを変える：ホーム108／デッキ編集92／対戦150（ピンチ時162）
+   ・すべて歌なし（カードの文章を読む邪魔をしない）
+   ・対戦後はBGMを止め、短い勝敗音のあとに静けさを置く */
+// 1曲＝8小節のループ。mel は1小節8つ（8分音符）：数字＝主音からの半音数、'-'＝前の音をのばす、'.'＝休み
+// prog は2小節ごとの和音（主音からの半音数）
+const SONGS={
+  lobby:{ bpm:108, root:60, lead:'square', leadVol:.050, pad:'triangle', padVol:.035, bassVol:.13, drums:'light',
+    prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
+    mel:['7 - 12 - 14 16 - -','14 - 12 - 7 - . .','7 - 11 - 14 19 - -','17 - 14 - 11 - . .',
+         '9 - 12 - 16 21 - -','19 - 16 - 12 - 14 -','9 - 12 - 17 - 16 -','14 - 12 - 11 - 7 -'] },
+  workshop:{ bpm:92, root:65, lead:'sine', leadVol:.060, pad:'sine', padVol:.040, bassVol:.10, drums:null, arp:true,
+    prog:[[0,4,7],[4,7,11],[5,9,12],[7,11,14]],
+    mel:['7 - - - 12 - - -','14 - - - 16 - - -','16 - - - 11 - - -','7 - - - . . . .',
+         '17 - - - 14 - - -','10 - - - 12 - - -','11 - 14 - 19 - - -','16 - - - 14 - 11 -'] },
+  clash:{ bpm:150, root:57, lead:'square', leadVol:.045, pad:'sawtooth', padVol:.012, bassVol:.10, bass:'sawtooth', drums:'battle',
+    prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],
+    mel:['7 - 12 - 14 15 - -','14 - 12 - 7 - 12 14','15 - 12 - 8 - 12 -','15 17 19 - 17 - 15 -',
+         '19 - 15 - 12 - 15 -','19 - 22 - 24 - - -','22 - 19 - 14 - 17 -','19 - 17 - 14 - 10 -'] },
+};
+for(const k in SONGS) SONGS[k].mel=SONGS[k].mel.map(b=>b.split(' '));
+const VOLS=[0,.35,.7,1];                         // 設定の音量：オフ／小／中／大
+const AU={ctx:null, master:null, bgm:null, sfx:null, noise:null, track:null, step:0, nextT:0, pinch:false, switching:false, duckUntil:0};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+
+// ブラウザは「最初にタップするまで音を出せない」決まりなので、最初の操作で準備する
+function auInit(){
+  try{
+    if(AU.ctx){ if(AU.ctx.state==='suspended') AU.ctx.resume(); return; }
+    const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+    const c=AU.ctx=new C();
+    const comp=c.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=4; comp.connect(c.destination);
+    AU.master=c.createGain(); AU.master.connect(comp);
+    AU.bgm=c.createGain(); AU.bgm.gain.value=0; AU.bgm.connect(AU.master);
+    AU.sfx=c.createGain(); AU.sfx.connect(AU.master);
+    const len=c.sampleRate, b=c.createBuffer(1,len,c.sampleRate), d=b.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+    AU.noise=b;
+    auVol();
+    setInterval(auTick,60);
+  }catch(e){ AU.ctx=null; }
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,auInit,{capture:true,passive:true}));
+function bgmLevel(){ return VOLS[SV?.settings?.bgm ?? 2]*.55; }
+function auVol(){
+  if(!AU.ctx) return; const t=AU.ctx.currentTime;
+  AU.sfx.gain.setTargetAtTime(VOLS[SV?.settings?.sfx ?? 2],t,.05);
+  if(!AU.switching && AU.track) AU.bgm.gain.setTargetAtTime(bgmLevel(),t,.1);
+}
+// 今の画面に合う曲を決める
+function bgmWant(){
+  if(!SV || !SV.settings.bgm || document.hidden) return null;
+  if(!$('#app').hidden) return APP.tab==='cards' ? 'workshop' : 'lobby';
+  if(S && !S.over) return 'clash';
+  return null;                                     // 対戦の決着後は静けさ（勝敗音だけ鳴らす）
+}
+function auTick(){
+  const c=AU.ctx; if(!c || c.state!=='running') return;
+  AU.pinch=!!(S && !S.over && S.p.some(p=>p.life<=2));
+  const want=bgmWant();
+  if(want!==AU.track && !AU.switching){
+    // 0.4秒で音を下げてから曲を切り替える
+    AU.switching=true; AU.bgm.gain.setTargetAtTime(0,c.currentTime,.12);
+    setTimeout(()=>{ AU.track=want; AU.step=0; AU.nextT=c.currentTime+.08; AU.switching=false;
+      if(want) AU.bgm.gain.setTargetAtTime(bgmLevel(),c.currentTime,.25); }, 420);
+  }
+  if(!AU.track || AU.switching) return;
+  const song=SONGS[AU.track];
+  if(AU.nextT < c.currentTime-.1) AU.nextT=c.currentTime+.05;   // タブを戻したときに取り残された分は飛ばす
+  while(AU.nextT < c.currentTime+.25){
+    playStep(song, AU.step, AU.nextT);
+    const bpm = song.bpm * (AU.track==='clash' && AU.pinch ? 162/150 : 1);
+    AU.nextT += 60/bpm/4; AU.step=(AU.step+1)%128;   // 16分音符×16×8小節
+  }
+}
+// パック開封の「溜め」の間だけBGMを小さくして、溜めの音を目立たせる
+function auDuck(sec){
+  if(!AU.ctx || !AU.track) return; const t=AU.ctx.currentTime;
+  AU.bgm.gain.setTargetAtTime(bgmLevel()*.15,t,.08);
+  AU.bgm.gain.setTargetAtTime(bgmLevel(),t+sec,.4);
+}
+// 1音を鳴らす（波形・高さ・開始・長さ・音量・出力先）
+function tone(type,freq,t,dur,vol,bus,a=.006,r=.08,glideTo){
+  const c=AU.ctx, o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(glideTo) o.frequency.exponentialRampToValueAtTime(glideTo,t+dur);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+a);
+  g.gain.setValueAtTime(vol,t+Math.max(a,dur-r)); g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t+dur+.03);
+}
+function noise(t,dur,vol,bus,type,freq,q=1){
+  const c=AU.ctx, src=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
+  src.buffer=AU.noise; f.type=type; f.frequency.value=freq; f.Q.value=q;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  src.connect(f); f.connect(g); g.connect(bus); src.start(t); src.stop(t+dur+.02);
+}
+function kick(t,vol,bus){ const c=AU.ctx, o=c.createOscillator(), g=c.createGain(); o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(42,t+.14); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+.2); o.connect(g); g.connect(bus); o.start(t); o.stop(t+.22); }
+function snare(t,vol,bus){ noise(t,.16,vol,bus,'bandpass',1900,.8); tone('triangle',190,t,.08,vol*.6,bus,.002,.06); }
+function hat(t,vol,bus){ noise(t,.045,vol,bus,'highpass',7500); }
+
+function playStep(song,s,t){
+  const B=AU.bgm, bar=s>>4, st=s&15, eighth=60/song.bpm/2, ch=song.prog[bar>>1], R=song.root;
+  const pinch = song===SONGS.clash && AU.pinch;
+  // 和音（2小節のばす）
+  if(st===0 && bar%2===0) ch.forEach(n=>tone(song.pad, mtof(R+n), t, eighth*16, song.padVol, B, .25, .5));
+  // 旋律（ゲートの動機）
+  if(st%2===0){
+    const row=song.mel[bar], e=st>>1, tok=row[e];
+    if(tok!=='.' && tok!=='-'){
+      let len=1; while(e+len<8 && row[e+len]==='-') len++;
+      const m=R+12+(+tok)+(pinch?12:0);
+      tone(song.lead, mtof(m), t, eighth*len*.92, song.leadVol, B, .008, .06);
+      if(song.lead==='square') tone('square', mtof(m), t, eighth*len*.92, song.leadVol*.35, B, .01, .06); // 少しずらして厚みを出す
+    }
+  }
+  // ベース
+  const bassType=song.bass||'triangle';
+  if(song.drums==='battle'){
+    if(st%2===0) tone(bassType, mtof(R-24+ch[0]+(st%8===4?12:0)), t, eighth*.8, song.bassVol, B, .005, .05);
+  } else if(st===0 || st===6 || st===10){
+    tone(bassType, mtof(R-12+ch[0]), t, eighth*1.6, song.bassVol, B, .01, .1);
+  }
+  // 分散和音（デッキ編集の曲だけ。考える作業を邪魔しない柔らかい粒）
+  if(song.arp && st%2===0){ const k=[0,1,2,1][(st>>1)%4]; tone('sine', mtof(R+12+ch[k]+(st>=8?12:0)), t, eighth*.9, .022, B, .01, .2); }
+  // ドラム：対戦はほどよい裏拍（1拍目・2拍目の裏・3拍目にキック）＝体が乗る「中くらいの複雑さ」
+  if(song.drums==='battle'){
+    if(st===0 || st===6 || st===8) kick(t,.5,B);
+    if(st===4 || st===12) snare(t,.16,B);
+    if(pinch ? true : st%2===0) hat(t, st%4===2 ? .07 : .04, B);
+  } else if(song.drums==='light'){
+    if(st===0 || st===8) kick(t,.28,B);
+    if(st%4===2) hat(t,.035,B);
+  }
+}
+
+/* ----- 効果音 ----- */
+const sfxOn=()=>AU.ctx && AU.ctx.state==='running' && (SV?.settings?.sfx ?? 2)>0;
+function sfxTick(){ if(!sfxOn()) return; tone('square',1320,AU.ctx.currentTime,.05,.05,AU.sfx,.002,.03); }
+function sfxCoin(){ if(!sfxOn()) return; const t=AU.ctx.currentTime; tone('square',988,t,.08,.06,AU.sfx,.002,.03); tone('square',1319,t+.08,.22,.06,AU.sfx,.002,.15); }
+function sfxFlip(){ if(!sfxOn()) return; noise(AU.ctx.currentTime,.09,.12,AU.sfx,'bandpass',3200,1.2); }
+// めくった結果の音：レア度に比例して音数と華やかさが増える（はずれを当たりのように鳴らさない）
+function sfxReveal(r,foil){
+  if(!sfxOn()) return; const t=AU.ctx.currentTime, X=AU.sfx;
+  const n={C:1,U:2,R:3,L:5}[r]||1, notes=[72,76,79,84,88];
+  for(let i=0;i<n;i++) tone('triangle', mtof(notes[i]), t+i*.07, .5+(n-i)*.08, .07, X, .005, .3);
+  if(r==='R' || r==='L') tone('sine', mtof(96), t+n*.07, 1.2, .05, X, .01, 1);
+  if(r==='L'){ [67,72,74,76,79].forEach((m,i)=>tone('square', mtof(m+12), t+.45+i*.09, .3, .045, X, .005, .2)); noise(t,.9,.08,X,'highpass',6000); }
+  if(foil) [0,1,2,3].forEach(i=>tone('sine', mtof(100+i*3), t+.1+i*.06, .25, .03, X, .005, .2));
+}
+// 溜め：ノイズと音程が1秒かけて上がっていく（期待の段階）
+function sfxCharge(sec){
+  if(!sfxOn()) return; const c=AU.ctx, t=c.currentTime, X=AU.sfx;
+  const src=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
+  src.buffer=AU.noise; src.loop=true; f.type='bandpass'; f.Q.value=4;
+  f.frequency.setValueAtTime(400,t); f.frequency.exponentialRampToValueAtTime(5000,t+sec);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.16,t+sec*.95); g.gain.linearRampToValueAtTime(0,t+sec+.05);
+  src.connect(f); f.connect(g); g.connect(X); src.start(t); src.stop(t+sec+.1);
+  tone('sawtooth',110,t,sec,.035,X,sec*.8,.05,440);
+  // 溜めの音は反転の瞬間に切れ、表が見えるまでの約0.8秒はほぼ無音になる（期待→ピークの切れ目）
+}
+// 勝利：ゲートの動機を駆け上がって、長調の和音で締める（約4秒）
+function sfxVictory(){
+  if(!sfxOn()) return; const t=AU.ctx.currentTime+.2, X=AU.sfx;
+  [67,72,74,76,79].forEach((m,i)=>{ tone('square', mtof(m), t+i*.12, .16, .07, X, .004, .06); tone('triangle', mtof(m-12), t+i*.12, .16, .06, X, .004, .06); });
+  const c0=t+.62; [60,64,67,72,76].forEach(m=>tone('square', mtof(m), c0, 2.6, .045, X, .01, 1.6));
+  [48,55].forEach(m=>tone('triangle', mtof(m), c0, 2.8, .12, X, .01, 1.8));
+  kick(c0,.6,X); noise(c0,1.6,.06,X,'highpass',8000);
+  [84,88,91,96].forEach((m,i)=>tone('sine', mtof(m), c0+.5+i*.15, .6, .04, X, .005, .4));
+}
+// 敗北：短い下り3音（約2秒）。長く責めない
+function sfxDefeat(){
+  if(!sfxOn()) return; const t=AU.ctx.currentTime+.2, X=AU.sfx;
+  [[64,.0],[60,.28],[57,.56]].forEach(([m,d])=>tone('triangle', mtof(m), t+d, d<.5?.3:1.3, .09, X, .01, d<.5?.12:1));
+  tone('sine', mtof(45), t+.56, 1.4, .08, X, .02, 1.1);
+}
 
 /* ----- パックポイントの使い道：作成・分解・ショップ ----- */
 // 分解：上限（同名3枚、★は1枚など）を超えて持っている分だけポイントに戻せる。戻る量は作成コストの1/10
@@ -2988,6 +3266,8 @@ function settingsHTML(){
       <h3>${t('st.speed')}</h3>${seg('speed',[0.5,1,2],s.speed,v=>'×'+v)}
       <h3>${t('st.view')}</h3>${seg('viewSet',[0,1],s.view,v=>t(v?'view.close':'view.top'))}
       <h3>${t('st.hideLast')}</h3>${seg('hideLast',[1,0],s.hideLast?1:0,v=>t(v?'st.on':'st.off'))}
+      <h3>${t('st.bgm')}</h3>${seg('bgm',[0,1,2,3],s.bgm,v=>v?t('vol.'+v):t('st.off'))}
+      <h3>${t('st.sfx')}</h3>${seg('sfx',[0,1,2,3],s.sfx,v=>v?t('vol.'+v):t('st.off'))}
       <h3>${t('st.table')}</h3><div class="row"><input type="range" id="tableH" min="55" max="100" step="1" value="${cm}" aria-label="${t('st.table')}"><b class="num" id="tableHv">${cm} cm</b></div>
     </section>
     <section class="panel">
@@ -3233,6 +3513,8 @@ function appAct(act,d,el){
     case 'speed': SV.settings.speed=+d.v; CONFIG.animSpeed=+d.v; save(); renderApp(true); return;
     case 'viewSet': SV.settings.view=+d.v; viewIdx=+d.v; save(); fitCamera(); renderApp(true); return;
     case 'hideLast': SV.settings.hideLast=d.v==='1'; save(); renderApp(true); return;
+    case 'bgm': SV.settings.bgm=+d.v; save(); auInit(); auVol(); renderApp(true); return;
+    case 'sfx': SV.settings.sfx=+d.v; save(); auInit(); auVol(); sfxTick(); renderApp(true); return;
     case 'test': SV.settings.test=d.v==='1'; save(); renderApp(true); return;
     case 'reset':
       if(!APP.resetArm){ APP.resetArm=true; renderApp(true); return; }
