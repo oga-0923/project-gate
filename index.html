@@ -168,6 +168,30 @@ button.pp{cursor:default}
 @keyframes letterDrop{0%{opacity:0;transform:translateY(-30px)}100%{opacity:1;transform:none}}
 @keyframes loseShake{20%{translate:-6px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
 @keyframes fadeUp{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+/* ===== Ver.2.10 勝利演出の追加 ===== */
+.res-wrap .res-flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:4;opacity:0;animation:resFlash .7s ease-out .32s both}
+.res-wrap .beam{position:fixed;bottom:-10vh;width:16vw;min-width:90px;height:130vh;pointer-events:none;z-index:-3;transform-origin:50% 100%;
+  background:linear-gradient(to top,rgba(255,226,150,.38),rgba(255,226,150,0) 80%);filter:blur(6px);opacity:0;animation:beamIn .8s ease .2s both,beamSweep 3.2s ease-in-out .2s infinite alternate}
+.res-wrap .beam.l{left:8vw;--r0:-28deg;--r1:10deg}
+.res-wrap .beam.r{right:8vw;--r0:28deg;--r1:-10deg}
+.res-wrap .ring.r2{animation-delay:.55s;border-color:#fff}
+.res-wrap .fw{position:fixed;left:var(--fx);top:var(--fy);width:0;height:0;pointer-events:none;z-index:3}
+.res-wrap .fw i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:0;
+  transform:rotate(var(--a)) translateY(0);animation:fwBurst 2.4s cubic-bezier(.15,.8,.3,1) var(--t) infinite}
+.res-wrap .twk{position:fixed;left:var(--x);top:var(--y);color:#fff3c4;font-size:14px;pointer-events:none;z-index:2;opacity:0;animation:twinkle 1.8s ease-in-out calc(1s + var(--t)) infinite;text-shadow:0 0 8px #ffd970}
+.res-emblem{margin:-4px 0 -6px;animation:emblemIn .9s cubic-bezier(.2,1.6,.4,1) .15s both,emblemFloat 2.4s ease-in-out 1.1s infinite;filter:drop-shadow(0 0 12px rgba(255,214,120,.9))}
+.res-wrap.win h2.res-title span{animation:letterIn .7s cubic-bezier(.2,1.6,.4,1) calc(.25s + var(--i)*75ms) both,shineLetter 2.8s ease-in-out calc(1.3s + var(--i)*90ms) infinite,letterBob 1.6s ease-in-out calc(1.5s + var(--i)*.12s) infinite}
+.res-wrap.win .ov.res{animation:resPop .55s cubic-bezier(.2,1.5,.4,1) both,winShake .5s ease .36s,glowPulse 2s ease-in-out 1.2s infinite}
+@keyframes resFlash{0%{opacity:0}15%{opacity:.75}100%{opacity:0}}
+@keyframes winShake{0%,100%{translate:0 0}15%{translate:-8px 4px}30%{translate:7px -5px}45%{translate:-5px 3px}60%{translate:4px -2px}80%{translate:-2px 1px}}
+@keyframes beamIn{from{opacity:0}to{opacity:1}}
+@keyframes beamSweep{from{rotate:var(--r0)}to{rotate:var(--r1)}}
+@keyframes fwBurst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(1.2)}55%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) translateX(0) scale(.3)}}
+@keyframes twinkle{0%,100%{opacity:0;scale:.4}50%{opacity:1;scale:1.2}}
+@keyframes emblemIn{0%{opacity:0;transform:translateY(-140px) rotate(-200deg) scale(.3)}100%{opacity:1;transform:none}}
+@keyframes emblemFloat{50%{translate:0 -6px;rotate:4deg}}
+@keyframes letterBob{0%,100%{transform:none}50%{transform:translateY(-9px) scale(1.06)}}
+@keyframes glowPulse{50%{box-shadow:0 0 0 1px rgba(255,224,138,.7),0 0 90px rgba(255,214,120,.75)}}
 /* ===== Ver.2.9 パック：最後の1枚の溜め→ゆっくり反転 ===== */
 .flip.charge{animation:chargeShake 1.15s ease-in both;z-index:2;position:relative}
 .flip.charge .face.back{animation:chargeGlow 1.15s ease-in both}
@@ -568,7 +592,7 @@ textarea{font:inherit;color:var(--fg);background:#0c1416;border:1px solid var(--
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
 <script>
 // ===== 調整用の設定 =====
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.10.0';
 // 'dev'：開発用（設定にユーザー／開発者の切り替えが出る）。'release'：一般公開用（ユーザー画面のみ）
 // 一般公開用は tools/build_release.py が自動で 'release' に書き換えて index.html を作る
 const BUILD = 'release';
@@ -2078,12 +2102,16 @@ function resultHTML(win){
   const COL=['#ffe08a','#ffffff','#7fe3ff','#ff9ad5','#9dff9a','#ffb35c'];
   let fx='';
   if(win){
-    fx += '<div class="rays"></div><div class="halo"></div><div class="ring"></div>';
+    fx += '<div class="res-flash"></div><div class="beam l"></div><div class="beam r"></div><div class="rays"></div><div class="halo"></div><div class="ring"></div><div class="ring r2"></div>';
+    // 花火：画面のあちこちで4回はじける
+    [[18,24,1.0],[82,20,1.5],[25,70,2.1],[78,66,2.6]].forEach(([x,y,d],n)=>{ fx += `<div class="fw" style="--fx:${x}vw;--fy:${y}vh">`; for(let i=0;i<18;i++) fx += `<i style="--a:${i*20}deg;--d:${110+(i%3)*30}px;--c:${COL[(i+n)%COL.length]};--t:${d}s"></i>`; fx += '</div>'; });
+    // きらめく星
+    for(let i=0;i<14;i++) fx += `<b class="twk" style="--x:${Math.round(8+Math.random()*84)}vw;--y:${Math.round(10+Math.random()*80)}vh;--t:${(Math.random()*2).toFixed(2)}s">✦</b>`;
     for(let i=0;i<28;i++) fx += `<i class="spark" style="--a:${Math.round(i*360/28+Math.random()*8)}deg;--d:${150+Math.round(Math.random()*120)}px;--c:${COL[i%COL.length]};--t:${(.22+Math.random()*.12).toFixed(2)}s"></i>`;
     for(let i=0;i<36;i++) fx += `<i class="conf" style="--x:${Math.round(Math.random()*100)}vw;--c:${COL[i%COL.length]};--dur:${(2.4+Math.random()*1.6).toFixed(2)}s;--t:${(.4+Math.random()*1.4).toFixed(2)}s;--r:${Math.round(360+Math.random()*720)}deg"></i>`;
   }
   const gain = win ? `<p class="gain">${t('pack.gotPoints',{n:`<b class="countup" data-to="${CONFIG.winPoints}">0</b>`})}</p>` : '';
-  return `<div class="res-wrap ${win?'win':'lose'}">${fx}<div class="ov res"><p class="res-sub">${t('over.turns',{n:S.turnNo})}</p><h2 class="res-title" aria-label="${esc(word)}">${title}</h2>${gain}<p class="meta res-exp">EXP+${win?25:15}</p><div class="row"><button class="endbtn" data-act="again">${t('over.again')}</button><button class="ghost-btn" data-act="menu">${t('over.menu')}</button></div></div></div>`;
+  return `<div class="res-wrap ${win?'win':'lose'}">${fx}<div class="ov res">${win?'<div class="res-emblem" aria-hidden="true"><svg viewBox="0 0 64 48" width="72" height="54"><path d="M4 40 L8 12 L22 26 L32 4 L42 26 L56 12 L60 40 Z" fill="#ffd970" stroke="#9a6a1c" stroke-width="2.5" stroke-linejoin="round"/><rect x="4" y="40" width="56" height="6" rx="2" fill="#e8b84a" stroke="#9a6a1c" stroke-width="2"/><circle cx="32" cy="4" r="3.5" fill="#fff"/><circle cx="8" cy="12" r="3" fill="#fff"/><circle cx="56" cy="12" r="3" fill="#fff"/></svg></div>':''}<p class="res-sub">${t('over.turns',{n:S.turnNo})}</p><h2 class="res-title" aria-label="${esc(word)}">${title}</h2>${gain}<p class="meta res-exp">EXP+${win?25:15}</p><div class="row"><button class="endbtn" data-act="again">${t('over.again')}</button><button class="ghost-btn" data-act="menu">${t('over.menu')}</button></div></div></div>`;
 }
 // 数字を0から目標値まで数え上げる
 function countUp(el,delay){
@@ -2282,6 +2310,7 @@ function renderGC(isNew){
 
 /* ----- ニュース ----- */
 const NEWS=[
+  {date:'2026-12-07', tag:'update', title:['Ver.2.10 BGMが全11曲に！','Ver.2.10: 11 music tracks!'], body:['ホーム・デッキ編集・コレクション・フレンド・対戦メニュー・設定・パック開封・ゲットチャレンジ・対戦（3曲）に、それぞれ専用の曲が付きました。勝利画面には王冠・花火・スポットライトが加わりました。','Every screen now has its own track: home, deck building, collection, friends, battle menu, settings, pack opening, Get Challenge, and three battle themes. The victory screen adds a crown, fireworks and spotlights.']},
   {date:'2026-12-07', tag:'update', title:['Ver.2.9 専用BGMが流れるように！','Ver.2.9: original music is here!'], body:['ホーム・デッキ編集・対戦に、それぞれ専用のBGMが付きました（対戦はピンチになるとテンポが上がります）。勝利画面が華やかになり、パックの「すべてめくる」は最後の1枚まで自動でめくれます。音量は 設定 → BGM／効果音 で変えられます。','Home, deck building and battles each have their own music (battle music speeds up in a pinch). The victory screen is livelier, and “Reveal all” now flips every card, including the last. Adjust volume in Settings → Music / Sound effects.']},
   {date:'2026-10-26', tag:'update', title:['Ver.2.5 パックが最大1日3回に！','Ver.2.5: up to 3 packs a day!'], body:['パックは8時間ごとに1つ回復し、3つまでためられます（1パック4枚）。ゲットチャレンジ、デイリーミッション、ログインボーナス、レベルも登場。','Packs now recharge every 8 hours and stack up to 3 (4 cards each). Get Challenge, daily missions, login bonuses and levels have arrived.']},
   {date:'2026-10-26', tag:'info', title:['テンプレデッキ登場','Template decks are here'], body:['マイカード → デッキ → 編集 の「テンプレ」から属性を1つ選ぶと、持っているカードで自動的にデッキを組みます。デッキは5つまで作れるようになりました。','In My Cards → Decks → Edit, tap “Template” and pick one attribute to auto-build a deck from your cards. You can now keep up to 5 decks.']},
@@ -2461,23 +2490,85 @@ function nextPack(){ if(!PACK || !PACK.queue.length) return; const q=PACK.queue.
    ・場面ごとにテンポを変える：ホーム108／デッキ編集92／対戦150（ピンチ時162）
    ・すべて歌なし（カードの文章を読む邪魔をしない）
    ・対戦後はBGMを止め、短い勝敗音のあとに静けさを置く */
-// 1曲＝8小節のループ。mel は1小節8つ（8分音符）：数字＝主音からの半音数、'-'＝前の音をのばす、'.'＝休み
-// prog は2小節ごとの和音（主音からの半音数）
+// ===== 曲データ（Ver.2.10：全11曲） =====
+// 参考にした曲数：Hearthstone 発売時のサウンドトラックが9曲 → その＋2曲で11曲。
+// 1曲＝8小節のループ。
+//  mel  ：1小節8つ（8分音符）。数字＝主音からの半音数、'-'＝前の音をのばす、'.'＝休み
+//  prog ：2小節ごとの和音（主音からの半音数）。4つで8小節
+//  bass ：1小節16文字（16分音符）。R＝和音の根音、O＝その1オクターブ上、5＝5度上、.＝休み
+//  arp  ：16文字。数字＝和音の何番目の音か（3以降は1オクターブ上）、.＝休み
+//  kick/snare/hat：16文字。X＝強く、x＝弱く、.＝休み
+//  swing：裏の8分音符を遅らせる量（0〜0.3）　stac：旋律の音の長さ（1＝のばす、0.5＝短く切る）
 const SONGS={
-  lobby:{ bpm:108, root:60, lead:'square', leadVol:.050, pad:'triangle', padVol:.035, bassVol:.13, drums:'light',
+  // ホーム：Gate Lobby（108 BPM・C長調）
+  lobby:{ bpm:108, root:60, lead:'square', leadVol:.050, pad:'triangle', padVol:.035, bassVol:.13, bassOct:-12,
     prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],
+    bass:'R.....R...R.....', kick:'x.......x.......', hat:'..x...x...x...x.',
     mel:['7 - 12 - 14 16 - -','14 - 12 - 7 - . .','7 - 11 - 14 19 - -','17 - 14 - 11 - . .',
          '9 - 12 - 16 21 - -','19 - 16 - 12 - 14 -','9 - 12 - 17 - 16 -','14 - 12 - 11 - 7 -'] },
-  workshop:{ bpm:92, root:65, lead:'sine', leadVol:.060, pad:'sine', padVol:.040, bassVol:.10, drums:null, arp:true,
-    prog:[[0,4,7],[4,7,11],[5,9,12],[7,11,14]],
+  // デッキ編集：Workshop（92 BPM・F長調・ドラムなし）
+  workshop:{ bpm:92, root:65, lead:'sine', leadVol:.060, pad:'sine', padVol:.040, bassVol:.10, bassOct:-12,
+    prog:[[0,4,7],[4,7,11],[5,9,12],[7,11,14]], bass:'R.....R...R.....',
+    arp:'0.1.2.1.3.4.5.4.', arpVol:.022,
     mel:['7 - - - 12 - - -','14 - - - 16 - - -','16 - - - 11 - - -','7 - - - . . . .',
          '17 - - - 14 - - -','10 - - - 12 - - -','11 - 14 - 19 - - -','16 - - - 14 - 11 -'] },
-  clash:{ bpm:150, root:57, lead:'square', leadVol:.045, pad:'sawtooth', padVol:.012, bassVol:.10, bass:'sawtooth', drums:'battle',
+  // コレクション：Archive（84 BPM・D長調・オルゴール）
+  archive:{ bpm:84, root:62, lead:'triangle', leadVol:.070, pad:'sine', padVol:.030, bassVol:.08, bassOct:-12,
+    prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]], bass:'R.......R.......',
+    arp:'0.2.4.2.0.2.4.2.', arpOct:12, arpVol:.026,
+    mel:['19 - 16 - 14 - 12 -','14 - - - 7 - - -','16 - 12 - 11 - 7 -','9 - - - . . . .',
+         '12 - 9 - 7 - 5 -','7 - - - 9 - 12 -','14 - 11 - 7 - 11 -','14 - 16 - 19 - - -'] },
+  // フレンド：Plaza（112 BPM・G長調・はねるリズム）
+  plaza:{ bpm:112, root:55, lead:'square', leadVol:.040, pad:'triangle', padVol:.030, bassVol:.12, bassOct:-12, swing:.18,
+    prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],
+    bass:'R...5...R.R.5...', kick:'x.......x.......', snare:'....x.......x...', hat:'..x...x...x...x.',
+    mel:['12 - 11 12 14 - 7 -','9 - 7 - 4 - . .','9 - 12 - 16 - 14 12','11 - 7 - . . . .',
+         '12 - 14 - 16 - 17 -','16 - 12 - 9 - . .','14 - 11 - 14 - 19 -','18 - 16 - 14 - 11 -'] },
+  // 対戦メニュー：Arena Gate（120 BPM・E短調・行進）
+  arena:{ bpm:120, root:52, lead:'square', leadVol:.042, pad:'sawtooth', padVol:.012, bassVol:.12, bassOct:-12,
+    prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
+    bass:'R.R.R.R.R.R.R.R.', kick:'x...x...x...x...', snare:'............x.x.', hat:'x.x.x.x.x.x.x.x.',
+    mel:['7 - 12 - 14 15 - -','14 - - - 12 - - -','12 - 15 - 19 - 15 -','15 - - - . . . .',
+         '14 - 17 - 22 - 19 -','17 - - - 14 - - -','11 - 14 - 19 - 14 -','23 - 19 - 14 - 11 -'] },
+  // 設定：Lounge（80 BPM・E♭長調・ローファイ）
+  lounge:{ bpm:80, root:63, lead:'triangle', leadVol:.050, pad:'sine', padVol:.028, bassVol:.12, bassOct:-24, swing:.2,
+    prog:[[0,4,7,11],[-3,0,4,7],[5,9,12,16],[7,11,14,17]],
+    bass:'R.....R.....R...', kick:'x......x..x.....', snare:'....x.......x...', hat:'x.x.x.x.x.x.x.x.', drumVol:.6,
+    mel:['14 - - - 11 - 7 -','. . . . . . . .','12 - - - 9 - 7 -','4 - - - . . . .',
+         '16 - - - 12 - 9 -','7 - - - . . . .','14 - 17 - 19 - 17 -','14 - - - . . . .'] },
+  // パック開封：Rift（72 BPM・C リディア旋法・神秘的）
+  rift:{ bpm:72, root:60, lead:'sine', leadVol:.075, pad:'triangle', padVol:.045, bassVol:0,
+    prog:[[0,4,7],[2,6,9],[0,4,7],[-1,2,6]],
+    arp:'0.1.2.3.4.5.4.3.', arpOct:12, arpVol:.030,
+    mel:['19 - - - - - - -','18 - - - - - - -','16 - - - 19 - - -','21 - - - - - - -',
+         '19 - - - 23 - - -','24 - - - - - - -','23 - - - 18 - - -','14 - - - - - - -'] },
+  // ゲットチャレンジ：Challenge（132 BPM・F長調・軽快）
+  challenge:{ bpm:132, root:65, lead:'square', leadVol:.042, pad:'triangle', padVol:.025, bassVol:.12, bassOct:-24, stac:.55,
+    prog:[[0,4,7],[-3,0,4],[5,9,12],[7,11,14]],
+    bass:'R.5.R.5.R.5.R.5.', kick:'x...x...x...x...', snare:'....x.......x...', hat:'..x...x...x...x.',
+    mel:['12 14 16 - 12 - 7 -','9 - 12 - 7 - . .','9 12 16 - 14 - 12 -','9 - . 9 7 - . .',
+         '10 12 14 - 17 - 14 -','12 - 9 - 5 - . .','11 12 14 - 19 - 16 -','14 - 11 - 7 - . .'] },
+  // 対戦1：Clash（150 BPM・A短調）
+  clash:{ bpm:150, root:57, lead:'square', leadVol:.045, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
     prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],
+    bass:'R.R.O.R.R.R.O.R.', kick:'X.....X.X.......', snare:'....X.......X...', hat:'x.X.x.X.x.X.x.X.',
     mel:['7 - 12 - 14 15 - -','14 - 12 - 7 - 12 14','15 - 12 - 8 - 12 -','15 17 19 - 17 - 15 -',
          '19 - 15 - 12 - 15 -','19 - 22 - 24 - - -','22 - 19 - 14 - 17 -','19 - 17 - 14 - 10 -'] },
+  // 対戦2：Storm（144 BPM・G短調・英雄的）
+  storm:{ bpm:144, root:55, lead:'square', leadVol:.040, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
+    prog:[[0,3,7],[-4,0,3],[-2,2,5],[-5,-1,2]],
+    bass:'R.R.R.R.O.R.R.R.', kick:'X.......X.X.....', snare:'....X.......X...', hat:'x.X.x.X.x.X.x.X.',
+    mel:['12 - - - 14 15 17 -','19 - - - 15 - 12 -','15 - - - 12 - 8 -','10 - 12 - 15 - 19 -',
+         '17 - - - 14 - 10 -','12 - 14 - 17 - 22 -','19 - 18 - 14 - 11 -','7 - 11 - 14 - 23 -'] },
+  // 対戦3（フレンド戦・公開対戦）：Rival（156 BPM・D短調）
+  rival:{ bpm:156, root:62, lead:'square', leadVol:.042, pad:'sawtooth', padVol:.012, bassVol:.10, bassType:'sawtooth', bassOct:-24, battle:true,
+    prog:[[0,3,7],[-4,0,3],[5,8,12],[7,11,14]],
+    bass:'RR.RR.O.RR.RR.O.', kick:'X..X..X...X.....', snare:'....X.......X..x', hat:'xxXxxxXxxxXxxxXx',
+    mel:['12 - 10 - 12 - 15 -','14 - 12 - 10 - 7 -','8 - 12 - 15 - 17 -','15 - 14 - 12 - 10 -',
+         '17 - 15 - 13 - 12 -','10 - 8 - 5 - 8 -','11 - 14 - 16 - 19 -','19 - 16 - 11 - 7 -'] },
 };
 for(const k in SONGS) SONGS[k].mel=SONGS[k].mel.map(b=>b.split(' '));
+const BATTLE_SONGS=['clash','storm'];               // 練習対戦はこの2曲から選ぶ（フレンド戦・公開対戦は rival）
 const VOLS=[0,.35,.7,1];                         // 設定の音量：オフ／小／中／大
 const AU={ctx:null, master:null, bgm:null, sfx:null, noise:null, track:null, step:0, nextT:0, pinch:false, switching:false, duckUntil:0};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
@@ -2499,7 +2590,7 @@ function auInit(){
     setInterval(auTick,60);
   }catch(e){ AU.ctx=null; }
 }
-['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,auInit,{capture:true,passive:true}));
+['pointerdown','pointerup','click','keydown','touchstart','touchend'].forEach(ev=>addEventListener(ev,auInit,{capture:true,passive:true}));
 function bgmLevel(){ return VOLS[SV?.settings?.bgm ?? 2]*.55; }
 function auVol(){
   if(!AU.ctx) return; const t=AU.ctx.currentTime;
@@ -2509,8 +2600,20 @@ function auVol(){
 // 今の画面に合う曲を決める
 function bgmWant(){
   if(!SV || !SV.settings.bgm || document.hidden) return null;
-  if(!$('#app').hidden) return APP.tab==='cards' ? 'workshop' : 'lobby';
-  if(S && !S.over) return 'clash';
+  const modal=$('#modal');
+  if(modal && !modal.hidden){
+    if(modal.querySelector('.pack-modal')) return 'rift';          // パック開封中
+    if(modal.querySelector('.gc-board')) return 'challenge';       // ゲットチャレンジ
+  }
+  if(!$('#app').hidden){
+    if(APP.tab==='cards') return APP.cardsSub==='collection' ? 'archive' : 'workshop';
+    return ({home:'lobby', friends:'plaza', battle:'arena', settings:'lounge', dev:'lounge'})[APP.tab] || 'lobby';
+  }
+  if(S && !S.over){
+    // 対戦曲は試合ごとに決める：フレンド戦・公開対戦は Rival、練習は Clash と Storm を交互に
+    if(!S.bgm) S.bgm = (S.mode==='friend' || S.mode==='open') ? 'rival' : BATTLE_SONGS[(AU.bn=(AU.bn||0)+1)%BATTLE_SONGS.length];
+    return S.bgm;
+  }
   return null;                                     // 対戦の決着後は静けさ（勝敗音だけ鳴らす）
 }
 function auTick(){
@@ -2528,7 +2631,7 @@ function auTick(){
   if(AU.nextT < c.currentTime-.1) AU.nextT=c.currentTime+.05;   // タブを戻したときに取り残された分は飛ばす
   while(AU.nextT < c.currentTime+.25){
     playStep(song, AU.step, AU.nextT);
-    const bpm = song.bpm * (AU.track==='clash' && AU.pinch ? 162/150 : 1);
+    const bpm = song.bpm * (song.battle && AU.pinch ? 1.08 : 1);   // ピンチ時はテンポ+8%（150→162）
     AU.nextT += 60/bpm/4; AU.step=(AU.step+1)%128;   // 16分音符×16×8小節
   }
 }
@@ -2558,8 +2661,9 @@ function snare(t,vol,bus){ noise(t,.16,vol,bus,'bandpass',1900,.8); tone('triang
 function hat(t,vol,bus){ noise(t,.045,vol,bus,'highpass',7500); }
 
 function playStep(song,s,t){
-  const B=AU.bgm, bar=s>>4, st=s&15, eighth=60/song.bpm/2, ch=song.prog[bar>>1], R=song.root;
-  const pinch = song===SONGS.clash && AU.pinch;
+  const B=AU.bgm, bar=s>>4, st=s&15, eighth=60/song.bpm/2, six=eighth/2, ch=song.prog[bar>>1], R=song.root;
+  const pinch = song.battle && AU.pinch, dv=song.drumVol||1;
+  if(song.swing && st%4===2) t += song.swing*eighth;              // はねるリズム
   // 和音（2小節のばす）
   if(st===0 && bar%2===0) ch.forEach(n=>tone(song.pad, mtof(R+n), t, eighth*16, song.padVol, B, .25, .5));
   // 旋律（ゲートの動機）
@@ -2567,29 +2671,26 @@ function playStep(song,s,t){
     const row=song.mel[bar], e=st>>1, tok=row[e];
     if(tok!=='.' && tok!=='-'){
       let len=1; while(e+len<8 && row[e+len]==='-') len++;
-      const m=R+12+(+tok)+(pinch?12:0);
-      tone(song.lead, mtof(m), t, eighth*len*.92, song.leadVol, B, .008, .06);
-      if(song.lead==='square') tone('square', mtof(m), t, eighth*len*.92, song.leadVol*.35, B, .01, .06); // 少しずらして厚みを出す
+      const m=R+12+(+tok)+(pinch?12:0), d=eighth*len*(song.stac||.92);
+      tone(song.lead, mtof(m), t, d, song.leadVol, B, .008, .06);
+      if(song.lead==='square') tone('square', mtof(m), t, d, song.leadVol*.35, B, .01, .06); // 少しずらして厚みを出す
     }
   }
   // ベース
-  const bassType=song.bass||'triangle';
-  if(song.drums==='battle'){
-    if(st%2===0) tone(bassType, mtof(R-24+ch[0]+(st%8===4?12:0)), t, eighth*.8, song.bassVol, B, .005, .05);
-  } else if(st===0 || st===6 || st===10){
-    tone(bassType, mtof(R-12+ch[0]), t, eighth*1.6, song.bassVol, B, .01, .1);
+  const bc=song.bass ? song.bass[st] : '.';
+  if(bc!=='.' && song.bassVol){
+    const off = bc==='O' ? 12 : bc==='5' ? 7 : 0;
+    tone(song.bassType||'triangle', mtof(R+(song.bassOct ?? -12)+ch[0]+off), t, song.battle ? six*1.6 : eighth*1.6, song.bassVol, B, .005, .06);
   }
-  // 分散和音（デッキ編集の曲だけ。考える作業を邪魔しない柔らかい粒）
-  if(song.arp && st%2===0){ const k=[0,1,2,1][(st>>1)%4]; tone('sine', mtof(R+12+ch[k]+(st>=8?12:0)), t, eighth*.9, .022, B, .01, .2); }
-  // ドラム：対戦はほどよい裏拍（1拍目・2拍目の裏・3拍目にキック）＝体が乗る「中くらいの複雑さ」
-  if(song.drums==='battle'){
-    if(st===0 || st===6 || st===8) kick(t,.5,B);
-    if(st===4 || st===12) snare(t,.16,B);
-    if(pinch ? true : st%2===0) hat(t, st%4===2 ? .07 : .04, B);
-  } else if(song.drums==='light'){
-    if(st===0 || st===8) kick(t,.28,B);
-    if(st%4===2) hat(t,.035,B);
-  }
+  // 分散和音
+  const ac=song.arp ? song.arp[st] : '.';
+  if(ac!=='.'){ const ext=[...ch, ...ch.map(x=>x+12), ...ch.map(x=>x+24)]; tone('sine', mtof(R+(song.arpOct ?? 12)+ext[+ac]), t, eighth*.9, song.arpVol||.02, B, .01, .2); }
+  // ドラム（X＝強く、x＝弱く）
+  const k=song.kick?.[st], sn=song.snare?.[st], h=song.hat?.[st];
+  if(k && k!=='.') kick(t,(k==='X'?.5:.28)*dv,B);
+  if(sn && sn!=='.') snare(t,(sn==='X'?.16:.08)*dv,B);
+  if(h && h!=='.') hat(t,(h==='X'?.07:.04)*dv,B);
+  else if(pinch) hat(t,.035,B);                                   // ピンチ時はハイハットを16分で刻む
 }
 
 /* ----- 効果音 ----- */

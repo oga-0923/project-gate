@@ -1,7 +1,7 @@
 // PROJECT GATE service worker: lets the game install as an app and run offline.
 // The page itself is fetched network-first (so updates arrive right away);
 // everything else (icons, three.js, fonts) is cache-first.
-const VERSION = 'gate-2.9.0-1';
+const VERSION = 'gate-2.10.0-1';
 const SHELL = [
   './',
   './index.html',
